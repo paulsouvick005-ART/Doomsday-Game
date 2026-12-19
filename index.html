@@ -1,0 +1,57 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doomsday - The Last Hope</title>
+<style>
+body{margin:0;background:#080d18;color:white;font-family:Arial;text-align:center}
+h1{color:#00d9ff}
+canvas{background:#18263b;border:2px solid #00d9ff;max-width:96%;touch-action:none}
+button{padding:12px;margin:5px;background:#007da0;color:white;border:0;border-radius:7px}
+</style>
+</head>
+<body>
+<h1>DOOMSDAY: THE LAST HOPE</h1>
+<p>Move: WASD or arrow keys | Attack: SPACE</p>
+<p>Health: <span id="hp">100</span> | Score: <span id="score">0</span></p>
+<canvas id="game" width="700" height="450"></canvas>
+<br>
+<button onclick="move(0,-1)">UP</button><br>
+<button onclick="move(-1,0)">LEFT</button>
+<button onclick="attack()">ATTACK</button>
+<button onclick="move(1,0)">RIGHT</button><br>
+<button onclick="move(0,1)">DOWN</button>
+<script>
+const c=document.getElementById("game"),x=c.getContext("2d");
+let hero={x:350,y:225,hp:100},enemy={x:100,y:100,hp:100};
+let score=0,shots=[],keys={};
+function move(a,b){hero.x=Math.max(15,Math.min(685,hero.x+a*20));hero.y=Math.max(15,Math.min(435,hero.y+b*20))}
+function attack(){shots.push({x:hero.x,y:hero.y,life:25})}
+document.onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(e.code==="Space")attack()};
+document.onkeyup=e=>keys[e.key.toLowerCase()]=false;
+function draw(){
+if(keys.w||keys.arrowup)move(0,-1);
+if(keys.s||keys.arrowdown)move(0,1);
+if(keys.a||keys.arrowleft)move(-1,0);
+if(keys.d||keys.arrowright)move(1,0);
+x.clearRect(0,0,700,450);
+x.fillStyle="#263b55";x.fillRect(0,0,700,450);
+x.fillStyle="#e9aa45";x.beginPath();x.arc(hero.x,hero.y,18,0,7);x.fill();
+x.fillStyle="#ff3155";x.beginPath();x.arc(enemy.x,enemy.y,20,0,7);x.fill();
+x.fillStyle="#00eaff";
+shots.forEach(s=>{s.x+=(enemy.x-s.x)*.08;s.y+=(enemy.y-s.y)*.08;s.life--;x.fillRect(s.x,s.y,8,8);if(Math.hypot(s.x-enemy.x,s.y-enemy.y)<22){enemy.hp-=10;s.life=0;score+=10}});
+shots=shots.filter(s=>s.life>0);
+if(enemy.hp<=0){enemy={x:Math.random()*650+25,y:Math.random()*400+25,hp:100};score+=100}
+if(Math.hypot(hero.x-enemy.x,hero.y-enemy.y)<35)hero.hp-=.03;
+document.getElementById("hp").textContent=Math.max(0,Math.floor(hero.hp));
+document.getElementById("score").textContent=score;
+if(hero.hp>0)requestAnimationFrame(draw);
+else x.fillText("GAME OVER - Refresh to restart",230,220);
+}
+draw();
+</script>
+</body>
+</html>
+```
